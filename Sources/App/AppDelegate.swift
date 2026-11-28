@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
             // Reconcile the stored login-item preference with the actual registration.
             AppSettings.shared.syncLoginItemState()
+            SafariSplitScreen.resumeAfterLaunch()
 
             // Install a standard main menu. Capture + is an accessory app so this menu
             // never shows, but its key equivalents route the standard text-editing
@@ -32,6 +33,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
             // First-launch onboarding / permissions walkthrough.
             menuBar.showOnboardingIfNeeded()
+        }
+    }
+
+    /// Links from the Safari extension: captureplus://settings opens Settings;
+    /// captureplus://split?side=left|right|off puts Safari into (or out of) split full screen;
+    /// captureplus://toolbar?hidden=1|0 hides or shows its toolbar there (video tab vs other tabs).
+    func application(_ application: NSApplication, open urls: [URL]) {
+        MainActor.assumeIsolated {
+            for url in urls where url.scheme == "captureplus" {
+                switch url.host {
+                case "settings": menuBar?.showSettings()
+                case "split": SafariSplitScreen.handle(url)
+                case "toolbar": SafariSplitScreen.handleToolbar(url)
+                default: break
+                }
+            }
         }
     }
 }

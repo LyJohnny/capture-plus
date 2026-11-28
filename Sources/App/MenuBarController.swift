@@ -1,6 +1,7 @@
 import AppKit
 import AVFoundation
 import Combine
+import SafariServices
 import ScreenCaptureKit
 import UniformTypeIdentifiers
 import UserNotifications
@@ -189,6 +190,9 @@ final class MenuBarController: NSObject {
         menu.addItem(item("Show Clipboard History", #selector(showHistoryMenu(_:)),
                           symbol: "clipboard", key: "v", modifiers: [.command, .shift]))
 
+        menu.addItem(item("Safari Video Extension…", #selector(openSafariExtensionMenu(_:)),
+                          symbol: "safari"))
+
         menu.addItem(.separator())
         menu.addItem(item("Settings…", #selector(openSettingsMenu(_:)),
                           symbol: "gearshape", key: ",", modifiers: .command))
@@ -279,7 +283,15 @@ final class MenuBarController: NSObject {
     }
     @objc private func showHistoryMenu(_ sender: Any?) { performShowHistory() }
     @objc private func openSettingsMenu(_ sender: Any?) { settingsWindow.show() }
+    func showSettings() { settingsWindow.show() }
     @objc private func openOnboardingMenu(_ sender: Any?) { onboarding.show() }
+
+    /// Opens Safari's Extensions settings with "Capture + Video" selected, where it's turned on.
+    @objc private func openSafariExtensionMenu(_ sender: Any?) {
+        SFSafariApplication.showPreferencesForExtension(withIdentifier: "com.joh.captureplus.SafariExtension") { error in
+            if let error { NSLog("Capture +: couldn't open Safari extension settings: \(error)") }
+        }
+    }
 
     // MARK: - Feature flows
 

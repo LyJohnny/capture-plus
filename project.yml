@@ -19,16 +19,21 @@ targets:
       - path: Resources/Assets.xcassets
     dependencies:
       - package: KeyboardShortcuts
+      - target: CapturePlusSafariExtension
     info:
       path: Resources/Info.plist
       properties:
         LSUIElement: true
         CFBundleName: "Capture +"
         CFBundleDisplayName: "Capture +"
-        CFBundleShortVersionString: "0.6.0"
-        CFBundleVersion: "7"
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "8"
         NSMicrophoneUsageDescription: "Capture + records your microphone when you enable it for a screen recording."
         NSHumanReadableCopyright: "Personal utility. Not for distribution."
+        # captureplus://settings opens Settings (used by the Safari extension's popup).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.joh.captureplus
+            CFBundleURLSchemes: [captureplus]
     entitlements:
       path: Resources/CapturePlus.entitlements
       properties:
@@ -37,8 +42,8 @@ targets:
       base:
         PRODUCT_NAME: "Capture +"
         PRODUCT_BUNDLE_IDENTIFIER: com.joh.captureplus
-        MARKETING_VERSION: "0.6.0"
-        CURRENT_PROJECT_VERSION: "7"
+        MARKETING_VERSION: "2.0"
+        CURRENT_PROJECT_VERSION: "8"
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "Capture Plus Self-Signed"
         CODE_SIGNING_REQUIRED: "YES"
@@ -50,3 +55,49 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         DEAD_CODE_STRIPPING: true
         COMBINE_HIDPI_IMAGES: true
+
+  # Safari web extension "Capture + Video" (fill window with a video, crop black bars,
+  # snap the window). Embedded in Capture + so installing the app installs it.
+  # Signed with the Apple Development identity (not the self-signed cert) so Safari loads
+  # it without "Allow unsigned extensions"; the host app keeps its own signing.
+  CapturePlusSafariExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: SafariExtension/SafariWebExtensionHandler.swift
+      - path: SafariExtension/Resources
+        excludes: ["images"]
+        buildPhase: resources
+      - path: SafariExtension/Resources/images
+        type: folder
+        buildPhase: resources
+    info:
+      path: SafariExtension/Info.plist
+      properties:
+        CFBundleDisplayName: "Capture + Video"
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "8"
+        LSMinimumSystemVersion: "15.0"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).SafariWebExtensionHandler"
+    entitlements:
+      path: SafariExtension/SafariExtension.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # Read/write Capture +'s own preferences, where the extension's settings live.
+        com.apple.security.temporary-exception.shared-preference.read-write:
+          - com.joh.captureplus
+    settings:
+      base:
+        PRODUCT_NAME: "Capture + Video"
+        PRODUCT_BUNDLE_IDENTIFIER: com.joh.captureplus.SafariExtension
+        MARKETING_VERSION: "2.0"
+        CURRENT_PROJECT_VERSION: "8"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Capture Plus Self-Signed"
+        PROVISIONING_PROFILE_SPECIFIER: ""
+        OTHER_CODE_SIGN_FLAGS: "--keychain /Users/joh/Library/Keychains/capture-plus-signing.keychain-db --timestamp=none"
+        ENABLE_HARDENED_RUNTIME: false
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: true

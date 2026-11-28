@@ -248,6 +248,8 @@ struct SettingsView: View {
                 KeyboardShortcuts.Recorder("Toggle recording", name: .toggleRecording)
                 KeyboardShortcuts.Recorder("Clipboard history", name: .showClipboardHistory)
             }
+
+            SafariVideoSection()
         }
         .formStyle(.grouped)
         .frame(width: 460)

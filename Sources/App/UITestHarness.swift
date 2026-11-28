@@ -28,6 +28,7 @@ enum UITestHarness {
         case "autostoptest": runAutoStopTest()
         case "pendingsavetest": runPendingSaveTest()
         case "settingsrender": renderSettings()
+        case "safarirender": renderSafariVideoSettings()
         case "probe": runProbe()
         case "cliprender": renderClipboard()
         case "countdown": renderCountdown()
@@ -488,6 +489,22 @@ enum UITestHarness {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             writePNG(hosting, to: "/tmp/captureplus-settings.png")
             settings.recordMicrophoneByDefault = originalMicToggle
+            exit(0)
+        }
+    }
+
+    /// Renders the Safari Video Extension settings sections on their own (they sit below
+    /// the fold of the full Settings render).
+    private static func renderSafariVideoSettings() {
+        let view = Form { SafariVideoSection() }.formStyle(.grouped).frame(width: 460, height: 640)
+        let hosting = NSHostingView(rootView: view)
+        hosting.setFrameSize(NSSize(width: 460, height: 640))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 640),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            writePNG(hosting, to: "/tmp/captureplus-safari.png")
             exit(0)
         }
     }

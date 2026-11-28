@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <header>
+        <div class="title-group">
+            <h1>Crop</h1>
+            <input id="crop" class="switch" type="checkbox" role="switch" aria-label="Crop black bars">
+        </div>
+        <div class="header-buttons">
+            <button type="button" id="mode" class="icon-button" aria-pressed="false" title="Zoom Mode (keeps proportions)">
+                <svg class="icon icon-zoom" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>
+                <svg class="icon icon-stretch" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg>
+            </button>
+            <button type="button" id="toasts" class="icon-button" aria-pressed="true" title="On-page notifications">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path class="slash" d="M3 3l18 18"/></svg>
+            </button>
+            <button type="button" id="crop-key" class="badge" title="Change shortcuts in Capture +">⌘U</button>
+        </div>
+    </header>
+    <p class="tip"><strong>⌥ Scroll</strong> or <strong>⌥ + / ⌥ −</strong> to zoom, <strong>⌥ drag</strong> to move the picture (with Crop on)</p>
+
+    <h2>Full screen on one side</h2>
+    <div class="split">
+        <button type="button" class="action primary" data-split="left" title="Video full screen on the left half; no tabs or menu bar">
+            <span class="side-icon" aria-hidden="true"><i style="--x:0"></i></span>
+            <span class="label">Left</span>
+            <kbd data-key="splitLeft">⌘⇧←</kbd>
+        </button>
+        <button type="button" class="action primary" data-split="right" title="Video full screen on the right half; no tabs or menu bar">
+            <span class="side-icon" aria-hidden="true"><i style="--x:.5"></i></span>
+            <span class="label">Right</span>
+            <kbd data-key="splitRight">⌘⇧→</kbd>
+        </button>
+    </div>
+    <p class="hint split-hint">Press again to go back. macOS then lets you pick a window for the other half.</p>
+
+    <button id="fill" class="action" type="button">
+        <span class="label">Fill window with video</span>
+        <kbd data-key="fill">⌃⇧F</kbd>
+    </button>
+
+    <h2>Snap this window (stays a normal window)</h2>
+    <div class="grid" id="snaps">
+        <button type="button" data-snap="left-half" title="Left half"><i style="--x:0;--w:.5"></i></button>
+        <button type="button" data-snap="right-half" title="Right half"><i style="--x:.5;--w:.5"></i></button>
+        <button type="button" data-snap="full" title="Whole screen (not fullscreen)"><i style="--x:0;--w:1"></i></button>
+        <button type="button" data-snap="left-third" title="Left third"><i style="--x:0;--w:.3333"></i></button>
+        <button type="button" data-snap="center-third" title="Middle third"><i style="--x:.3333;--w:.3333"></i></button>
+        <button type="button" data-snap="right-third" title="Right third"><i style="--x:.6667;--w:.3333"></i></button>
+        <button type="button" data-snap="left-two-thirds" title="Left two-thirds"><i style="--x:0;--w:.6667"></i></button>
+        <button type="button" data-snap="right-two-thirds" title="Right two-thirds"><i style="--x:.3333;--w:.6667"></i></button>
+        <button type="button" id="popout" title="Move this tab into its own window">Pop out</button>
+    </div>
+    <p class="hint"><kbd data-key="snapLeft">⌃⌥←</kbd> <kbd data-key="snapRight">⌃⌥→</kbd> snap; press again for ½ → ⅓ → ⅔</p>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <footer>
+        <button type="button" id="customize" class="link">Customize shortcuts and colors in Capture +</button>
+    </footer>
+
+    <script src="shared.js"></script>
+    <script src="popup.js"></script>
+</body>
+</html>

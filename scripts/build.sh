@@ -1,24 +1,22 @@
 #!/usr/bin/env bash
 #
-# Build Capture + (Release, signed with the local self-signed cert) and install it
-# to /Applications. This is the normal way to (re)build the app.
+# Build Capture + (Release, signed with the Developer ID certificate, hardened
+# runtime on) and install it to /Applications. This is the normal way to
+# (re)build the app.
 #
-# First time on a new Mac: run `scripts/setup-signing.sh` once, then this.
+# First time on a new Mac: Xcode → Settings → Accounts → Manage Certificates
+# must show "Developer ID Application" (import it from the Mac that created it),
+# then run this.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Signing cert is still named "Capture Plus Self-Signed" (renaming it would reset the granted
-# Screen Recording / Mic permissions, which are keyed to it + the bundle id).
-CN="Capture Plus Self-Signed"
-KC="$HOME/Library/Keychains/capture-plus-signing.keychain-db"
-KCPASS="capture-plus-local"
+CN="Developer ID Application"
 APP_NAME="Capture +"
 
 command -v xcodegen >/dev/null || { echo "✗ xcodegen not found — run: brew install xcodegen"; exit 1; }
-security find-identity -p codesigning "$KC" 2>/dev/null | grep -q "$CN" \
-  || { echo "✗ No signing identity — run scripts/setup-signing.sh first"; exit 1; }
+security find-identity -v -p codesigning 2>/dev/null | grep -q "$CN" \
+  || { echo "✗ No '$CN' certificate in the keychain — add it in Xcode → Settings → Accounts → Manage Certificates"; exit 1; }
 
-security unlock-keychain -p "$KCPASS" "$KC"
 xcodegen generate
 
 echo "▶ Building (Release, signed)…"
@@ -29,21 +27,19 @@ APP=$(find "$HOME/Library/Developer/Xcode/DerivedData/CapturePlus-"*/Build/Produ
   -maxdepth 1 -name "$APP_NAME.app" 2>/dev/null | head -1)
 [ -n "${APP:-}" ] || { echo "✗ Build product not found"; exit 1; }
 
-# The Safari extension is re-signed with the Apple Development identity so Safari loads it
-# without "Allow unsigned extensions" (Xcode refuses mixed certs at build time, so it's done
-# here). The app is then re-sealed with the same self-signed cert, so its permissions stay.
-APPEX="$APP/Contents/PlugIns/Capture + Video.appex"
-DEV_ID=$(security find-identity -v -p codesigning | grep -v REVOKED | grep -o '"Apple Development: [^"]*"' | head -1 | tr -d '"')
-if [ -d "$APPEX" ] && [ -n "$DEV_ID" ]; then
-  codesign -f -s "$DEV_ID" --preserve-metadata=identifier,entitlements,flags --timestamp=none "$APPEX"
-  codesign -f -s "$CN" --keychain "$KC" --preserve-metadata=identifier,entitlements,requirements,flags \
-    --timestamp=none "$APP"
-  echo "✓ Safari extension signed with $DEV_ID"
-elif [ -d "$APPEX" ]; then
-  echo "⚠ No Apple Development identity: Safari will need Develop > Allow Unsigned Extensions"
+# Xcode re-signs Sparkle.framework itself but not the helpers nested inside it
+# (Updater.app, Autoupdate, the XPC services), which keep Sparkle's own
+# signature — Apple's notary service rejects those. Re-sign inside-out with our
+# Developer ID, then the app so its seal covers the new signatures.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
+if [ -d "$SPARKLE" ]; then
+  for nested in "$SPARKLE"/XPCServices/*.xpc "$SPARKLE/Autoupdate" "$SPARKLE/Updater.app" "$APP/Contents/Frameworks/Sparkle.framework"; do
+    codesign -f -s "$CN" -o runtime --timestamp --preserve-metadata=entitlements "$nested" 2>/dev/null
+  done
+  codesign -f -s "$CN" -o runtime --timestamp --entitlements Resources/CapturePlus.entitlements "$APP" 2>/dev/null
 fi
 
-codesign --verify --deep "$APP" && echo "✓ signature valid"
+codesign --verify --deep --strict "$APP" && echo "✓ signature valid"
 
 # The build product in DerivedData also contains the extension; unregister it so Safari
 # doesn't list "Capture + Video" twice.

@@ -113,3 +113,9 @@ Verified in real Safari (macOS 26) on 2026-11-27, by driving it with key events 
     inside the player clears the page too, even when the background can't reach the page.
   - A second split key within 1.5 s of a split is ignored (Capture + is still waiting for ⌘⇧
     to be let go, and it used to undo the first).
+- **The toolbar got stuck hidden outside a split (fixed 2026-11-29).** If macOS ended the split
+  without the extension noticing (fill already off, so no resize check), the tab stayed in
+  `splitTabs`, and every tab switch in that window still sent `captureplus://toolbar`. Switching
+  to the old video tab turned "Always Show Toolbar in Full Screen" off for good, so full-screen
+  Safari had no search field or new-tab button. Now Capture + ignores toolbar requests unless
+  it's watching a split, and the background drops a split tab that Capture + says is over.

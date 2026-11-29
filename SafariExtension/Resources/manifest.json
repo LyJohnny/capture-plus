@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Capture + Video",
     "description": "Fill the Safari window with a page's video player, crop black bars, and snap the window to part of the screen.",
-    "version": "2.0",
+    "version": "2.0.1",
     "icons": {
         "48": "images/icon-48.png",
         "96": "images/icon-96.png",

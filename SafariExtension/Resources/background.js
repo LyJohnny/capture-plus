@@ -209,7 +209,10 @@ async function fillOff(tab) {
 // (an auto-hidden full-screen toolbar slides over the page), hide it again on the video.
 browser.tabs.onActivated.addListener(async ({ tabId, windowId }) => {
     const splits = await getSplits();
-    if (Object.values(splits).includes(windowId)) native({ type: "toolbar", hidden: tabId in splits });
+    const splitTab = Object.keys(splits).find((id) => splits[id] === windowId);
+    if (!splitTab) return;
+    if (!(await splitActive())) return dropSplit(splits, splitTab);   // macOS ended it: forget it
+    native({ type: "toolbar", hidden: tabId in splits });
 });
 browser.tabs.onRemoved.addListener(async (tabId) => {
     const splits = await getSplits();

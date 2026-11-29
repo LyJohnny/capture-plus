@@ -64,7 +64,11 @@ enum SafariSplitScreen {
     }
 
     /// Switching tabs while split: the video tab hides the toolbar, other tabs show it.
+    /// Only while Capture + is watching a split: the extension can think a tab is still split
+    /// after macOS ended it, and a tab switch then hid the toolbar in every full-screen window
+    /// with nothing to bring it back (no search field, no new tab).
     static func handleToolbar(_ url: URL) {
+        guard watcher != nil else { return }
         let hidden = URLComponents(url: url, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "hidden" })?.value == "1"
         guard AXIsProcessTrusted(),
